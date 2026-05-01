@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MiApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MiApp extends StatelessWidget {
+  const MiApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // 1. CAMBIO DE COLORES: Usamos un ColorScheme distinto (ej. deepPurple)
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Actividad en Clase',
+      title: 'App Modificada de Clase', // <-- Texto modificado
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+        primarySwatch: Colors.deepPurple, // <-- Color modificado
       ),
       home: const LoginPage(),
     );
@@ -30,21 +28,25 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final TextEditingController _userController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  String _errorMessage = '';
+  final TextEditingController usuarioController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
-  void _login() {
-    // CREDENCIALES DE PRUEBA: admin / 1234
-    if (_userController.text == 'admin' && _passwordController.text == '1234') {
+  String mensajeError = '';
+
+  void iniciarSesion() {
+    String usuario = usuarioController.text;
+    String password = passwordController.text;
+
+    if (usuario == 'admin' && password == '1234') {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const HomePage()),
+        MaterialPageRoute(
+          builder: (context) => BienvenidaPage(usuario: usuario),
+        ),
       );
     } else {
       setState(() {
-        // 2. CAMBIAR TEXTOS: Mensaje personalizado de error
-        _errorMessage = 'Usuario o contraseña incorrectos. Intente de nuevo.';
+        mensajeError = '¡Las credenciales no coinciden!'; // <-- Texto modificado
       });
     }
   }
@@ -52,38 +54,233 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Inicio de Sesión'), // CAMBIAR TEXTOS
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      backgroundColor: Colors.deepPurple[50], // <-- Color modificado
+      body: Center(
+        child: Card(
+          margin: const EdgeInsets.all(24),
+          elevation: 8,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_person, // <-- Icono modificado
+                  size: 70,
+                  color: Colors.deepPurple, // <-- Color modificado
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Acceso al Sistema', // <-- Texto modificado
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                TextField(
+                  controller: usuarioController,
+                  decoration: const InputDecoration(
+                    labelText: 'Usuario Registrado', // <-- Texto modificado
+                    prefixIcon: Icon(Icons.person),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Palabra Secreta', // <-- Texto modificado
+                    prefixIcon: Icon(Icons.lock),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                if (mensajeError.isNotEmpty)
+                  Text(
+                    mensajeError,
+                    style: const TextStyle(color: Colors.redAccent), // <-- Color modificado
+                  ),
+
+                const SizedBox(height: 16),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: iniciarSesion,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple, // <-- Color modificado
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Entrar'), // <-- Texto modificado
+                  ),
+                ),
+                
+                const SizedBox(height: 16),
+                
+                // <-- Botón nuevo agregado (Actividad)
+                TextButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Función de recuperación en desarrollo...')),
+                    );
+                  },
+                  child: const Text(
+                    '¿Olvidaste tu contraseña?',
+                    style: TextStyle(color: Colors.deepPurple), // <-- Color modificado
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                const Text(
+                  'Usuario: admin | Contraseña: 1234',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+    );
+  }
+}
+
+class BienvenidaPage extends StatelessWidget {
+  final String usuario;
+
+  const BienvenidaPage({super.key, required this.usuario});
+
+  void cerrarSesion(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginPage(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Panel de Control'), // <-- Texto modificado
+        backgroundColor: Colors.deepPurple, // <-- Color modificado
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            onPressed: () => cerrarSesion(context),
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+
+      drawer: Drawer(
+        child: ListView(
           children: [
-            TextField(
-              controller: _userController,
-              decoration: const InputDecoration(
-                labelText: 'Usuario',
-                border: OutlineInputBorder(),
+            const DrawerHeader(
+              decoration: BoxDecoration(color: Colors.deepPurple), // <-- Color modificado
+              child: Text(
+                'Navegación', // <-- Texto modificado
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passwordController,
-              decoration: const InputDecoration(
-                labelText: 'Contraseña',
-                border: OutlineInputBorder(),
-              ),
-              obscureText: true,
+            const ListTile(
+              leading: Icon(Icons.home),
+              title: Text('Inicio'),
             ),
+            const ListTile(
+              leading: Icon(Icons.person),
+              title: Text('Perfil'),
+            ),
+            const ListTile(
+              leading: Icon(Icons.settings),
+              title: Text('Configuración'),
+            ),
+            // <-- Nueva opción en el menú agregada (Actividad)
+            ListTile(
+              leading: const Icon(Icons.help_center),
+              title: const Text('Soporte y Ayuda'), // <-- Texto modificado
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Sección de soporte')),
+                );
+              },
+            ),
+            const ListTile(
+              leading: Icon(Icons.info),
+              title: Text('Acerca de'),
+            ),
+          ],
+        ),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '¡Hola de nuevo, $usuario!', // <-- Texto modificado
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.deepPurple, // <-- Color modificado
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            const Text(
+              'Aquí puedes administrar tu cuenta y ver las novedades.', // <-- Texto modificado
+              style: TextStyle(fontSize: 18),
+            ),
+
+            const SizedBox(height: 30),
+
+            const Text(
+              'Accesos rápidos:', // <-- Texto modificado
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
             const SizedBox(height: 16),
-            if (_errorMessage.isNotEmpty)
-              Text(_errorMessage, style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _login,
-              child: const Text('Ingresar'),
+
+            Expanded(
+              child: GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                children: const [
+                  MenuCard(
+                    icono: Icons.person,
+                    titulo: 'Mi Perfil', // <-- Texto modificado
+                  ),
+                  MenuCard(
+                    icono: Icons.school,
+                    titulo: 'Mis Cursos', // <-- Texto modificado
+                  ),
+                  MenuCard(
+                    icono: Icons.notifications,
+                    titulo: 'Avisos', // <-- Texto modificado
+                  ),
+                  MenuCard(
+                    icono: Icons.settings,
+                    titulo: 'Opciones', // <-- Texto modificado
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -92,97 +289,48 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class MenuCard extends StatelessWidget {
+  final IconData icono;
+  final String titulo;
 
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
+  const MenuCard({
+    super.key,
+    required this.icono,
+    required this.titulo,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pantalla Principal'), // CAMBIAR TEXTOS
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary, // CAMBIAR COLORES
-              ),
-              child: const Text(
-                'Menú de la App', // CAMBIAR TEXTOS
-                style: TextStyle(color: Colors.white, fontSize: 24),
-              ),
+    return Card(
+      elevation: 5,
+      color: Colors.deepPurple[50], // <-- Color modificado
+      child: InkWell(
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Acabas de abrir: $titulo'), // <-- Texto modificado
             ),
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Inicio'),
-              onTap: () {
-                Navigator.pop(context);
-              },
-            ),
-            // 4. NUEVA OPCIÓN EN EL MENÚ
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Configuraciones Nuevas'),
-              onTap: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Opción de configuración seleccionada')),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-      body: Center(
+          );
+        },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'Has presionado el botón tantas veces:', // CAMBIAR TEXTOS
-              style: TextStyle(fontSize: 16),
+          children: [
+            Icon(
+              icono,
+              size: 50,
+              color: Colors.deepPurple, // <-- Color modificado
             ),
+            const SizedBox(height: 12),
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 40),
-            // 3. AGREGAR UN NUEVO BOTÓN
-            ElevatedButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('¡Este es el NUEVO BOTÓN agregado!')),
-                );
-              },
-              icon: const Icon(Icons.star),
-              label: const Text('Botón Extra'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber, // CAMBIAR COLORES (distinto al primario)
-                foregroundColor: Colors.black,
+              titulo,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.deepPurple, // <-- Color modificado
               ),
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Incrementar',
-        child: const Icon(Icons.add),
       ),
     );
   }
